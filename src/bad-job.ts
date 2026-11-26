@@ -32,12 +32,25 @@ export class Job {
   }
 
   public abort(): void {
-    if (this.status !== JobStatus.IN_PROGRESS) throw new Error(`Can not abort not in progress job`);
-
-    // run abort actions, close db connections and so on
-    console.log(`Job aborted`);
-
-    this.status = JobStatus.ABORTED;
+    switch(this.status) {
+      case JobStatus.PENDING:
+        // do some actions to abort pending job
+        console.log(`Job aborted from status ${this.status}`);
+        this.status = JobStatus.ABORTED;
+        return;
+      case JobStatus.INIT:
+        // do some actions to abort pending job
+        console.log(`Job aborted from status ${this.status}`);
+        this.status = JobStatus.ABORTED;
+        return;
+      case JobStatus.IN_PROGRESS:
+        // abort in progress job
+        console.log(`Job aborted from status ${this.status}`);
+        this.status = JobStatus.ABORTED;
+        return;
+      default:
+        throw new Error(`Can not abort that already aborted or completed job`)
+    }
   }
 }
 

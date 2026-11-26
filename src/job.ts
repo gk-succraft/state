@@ -1,4 +1,6 @@
 // Context
+import {JobStatus} from "./bad-job";
+
 class Job {
   private state!: JobState;
 
@@ -59,7 +61,9 @@ class PendingState extends JobState {
   }
 
   public override abort(): void {
-    throw new Error('Pending job cannot be aborted');
+    // do some actions to abort pending job
+    console.log(`Job aborted`);
+    this.setState(new AbortedState());
   }
 }
 
@@ -80,7 +84,9 @@ class InitState extends JobState {
   }
 
   public override abort(): void {
-    throw new Error('Initialized job cannot be aborted');
+    // do some actions to abort initialing job
+    console.log(`Job aborted`);
+    this.setState(new AbortedState());
   }
 }
 

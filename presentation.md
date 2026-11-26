@@ -3,9 +3,9 @@
 STATE (Objects for States)
 ==========================
 
-<!-- speaker_note: Паттерн State — способ организовать поведение, которое меняется вместе с внутренним состоянием объекта. -->
+<!-- speaker_note: Паттерн State — который позволяет объекту изменять свое поведение в зависимости от внутреннего состояния. -->
 
-<!-- column_layout: [3, 2] -->
+<!-- column_layout: [2, 1] -->
 <!-- column: 0 -->
 <!-- alignment: left -->
 
@@ -42,18 +42,24 @@ What's the Problem?
 ```file
 path: src/bad-job.ts
 language: typescript
-start_line: 1
-end_line: 49
+start_line: 9
+end_line: 56
 ```
 
 <!--
 speaker_note: |
-  Класс Job имеется Status, методы init, run и abort проверяют значение статуса и взависимости от этого делают или не делают действия. Чем больше операций и состояний, тем больше ветвлений приходится поддерживать.
+  Класс Job имеется Status, методы init, run и abort проверяют значение статуса и взависимости от этого делают или не делают действия.
+  Чем больше операций и состояний, тем больше ветвлений приходится поддерживать.
+
+  Джоба имеет несколько состояний, и в каждом методе нам надо смотреть на текущее состояние, чтобы произвести действия.
+  В итоге с 3х и более состояний уже получается нагромождение условных конструкций.
+  Да и самим методов в классе Job может также быть множество, где также надо будет действовать в зависимости от состояния.
+  Поэтому, чтобы сделать программу более гибкой, в данном случае мы можем применить паттерн Состояние.
+
 -->
 
 <!-- end_slide -->
 
-<!-- no_footer -->
 <!-- alignment: center -->
 
 **How State Solves It**
@@ -63,14 +69,28 @@ speaker_note: |
 <!-- column: 0 -->
 <!-- alignment: center -->
 
+<!--
+speaker_note: |
+  Client вызывает публичную операцию Context.
+  Context хранит текущий State и делегирует ему запрос через общий интерфейс.
+  ConcreteState выполняет специфичное для состояния поведение.
+  Если требуется переход, ConcreteState вызывает у Context метод transitionTo(nextState).
+  Context заменяет текущий State и передаёт новому состоянию обратную ссылку на себя.
+  Переход необязателен: State может оставить состояние прежним или выбросить ошибку.
+  Client не знает, какой ConcreteState сейчас активен, и продолжает работать только с Context.
+-->
+
 ```text
-Client     Context     State
-  │ request()│           │
-  │─────────▶│           │
-  │          │ handle()  │
-  │          │──────────▶│
-  │          │◀──────────│
-  │          │ next      │
+Client    Context    State
+  │          │          │
+  │ request()│          │
+  │─────────▶│          │
+  │          │ handle() │
+  │          │─────────▶│
+  │          │          │
+  │      transitionTo(nextState)
+  │          │◀─────────│
+  │◀─────────│          │
 ```
 
 <!-- pause -->
@@ -92,26 +112,17 @@ Client работает только с **Context**;
 <!-- alignment: left -->
 <!-- pause -->
 
-**Context** — интерфейс для Client, хранит State и делегирует запросы.
+**Context** — API для Client, хранит State и делегирует.
 
 <!-- pause -->
 
-**State** — общий интерфейс поведения, скрывающий детали состояний.
+**State** — общий интерфейс поведения.
 
 <!-- pause -->
 
-**ConcreteState** — поведение одного состояния и переходы.
+**ConcreteState** — поведение и переходы.
 
 <!-- reset_layout -->
-
-<!--
-speaker_note: |
-  Клиент отправляет запрос Context.
-  Context хранит текущий State и делегирует запрос ему.
-  State задаёт общий интерфейс.
-  ConcreteState выполняет специфичное поведение и при необходимости меняет состояние Context.
-  Клиенту не нужно знать, какой ConcreteState сейчас активен.
--->
 
 <!-- end_slide -->
 
@@ -123,8 +134,8 @@ State: JobState
 ```file
 path: src/job.ts
 language: typescript
-start_line: 27
-end_line: 46
+start_line: 30
+end_line: 47
 ```
 
 <!--
@@ -153,7 +164,6 @@ speaker_note: |
 
 <!-- end_slide -->
 
-<!-- no_footer -->
 <!-- alignment: center -->
 
 Concrete States
@@ -162,8 +172,8 @@ Concrete States
 ```file
 path: src/job.ts
 language: typescript
-start_line: 47
-end_line: 64
+start_line: 49
+end_line: 68
 ```
 
 <!-- column_layout: [1, 1] -->
@@ -173,8 +183,8 @@ end_line: 64
 ```file
 path: src/job.ts
 language: typescript
-start_line: 66
-end_line: 85
+start_line: 70
+end_line: 92
 ```
 
 <!-- column: 1 -->
@@ -183,8 +193,8 @@ end_line: 85
 ```file
 path: src/job.ts
 language: typescript
-start_line: 87
-end_line: 103
+start_line: 93
+end_line: 110
 ```
 
 <!-- reset_layout -->
@@ -200,10 +210,18 @@ speaker_note: |
 Applicability & Consequences
 ============================
 
-<!-- no_footer -->
 <!-- column_layout: [1, 1] -->
 <!-- column: 0 -->
 <!-- alignment: left -->
+
+<!--
+speaker_note: |
+  Реализация паттерна позволяет вынести поведение, зависящее от текущего состояния объекта,
+  в отдельные классы, и избежать перегруженности методов объекта условными конструкциями, как if..else или switch.
+  Кроме того, при необходимости мы можем ввести в систему новые классы состояний,
+  а имеющиеся классы состояний использовать в других объектах.
+  
+-->
 
 **When to Use State**
 
@@ -235,25 +253,25 @@ Applicability & Consequences
 Takeaway
 ========
 
+<!--
+speaker_note: |
+  State превращает состояние из значения в объект с поведением.
+  Context не спрашивает каой у меня статус он делегирует запрос .handle(context)
+-->
+
 <!-- alignment: center -->
 
-**State превращает состояние  
-из значения в объект с поведением.**
+Паттерн **State** — подходящий инструмент для управления состоянием объектов и организации чистого кода.
 
-<!-- pause -->
+Его стоит использовать, когда требуется более сложная система управления состояниями с поддержкой переходов, валидации и визуализации.
 
-Context не спрашивает:
+Он полезен, когда поведение объекта сложно и зависит от множества состояний
 
-`«Какой у меня сейчас status?»`
-
-<!-- pause -->
-
-Он делегирует запрос:
-
-`currentState.handle(context)`
-
-<!-- pause -->
-
-**Меняем State — меняется поведение Context.**
+<!--
+speaker_note: |
+  Еще примеры: document - draft, moderate, published
+  player - куча кнопок и функций по типу паузы, некст прив трек, начать проигрышь и т.д., ready state, playing state.
+  
+-->
 
 ![image:width:100%](meme-state.png)
